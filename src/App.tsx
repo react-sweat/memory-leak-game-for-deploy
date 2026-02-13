@@ -6,6 +6,7 @@ function App() {
   const [health, setHealth] = useState<number>(100);
   const [isDown, setIsDown] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [repairCooldown, setRepairCooldown] = useState<boolean>(false);
 
   const fetchStatus = async () => {
     try {
@@ -20,6 +21,7 @@ function App() {
 
   const repairSystem = async () => {
     setLoading(true);
+    setRepairCooldown(true);
     try {
       const response = await fetch(`${API_URL}/repair`, { method: 'POST' });
       const data = await response.json();
@@ -31,6 +33,7 @@ function App() {
       console.error(error);
     } finally {
       setLoading(false);
+      setTimeout(() => setRepairCooldown(false), 1000);
     }
   };
 
@@ -94,7 +97,7 @@ function App() {
           <div className="flex justify-center">
             <button
               onClick={repairSystem}
-              disabled={loading}
+              disabled={loading || repairCooldown}
               className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold rounded-lg transition-all transform active:scale-95 shadow-lg flex items-center justify-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
