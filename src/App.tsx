@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import ramStick from './assets/ram-stick.png';
 
-const API_URL = `http://${window.location.hostname}:3000`;
+const API_URL = '';
 
 function App() {
   const [health, setHealth] = useState<number>(100);
@@ -11,7 +11,7 @@ function App() {
 
   const fetchStatus = async () => {
     try {
-      const response = await fetch(`${API_URL}/status`);
+      const response = await fetch(`${API_URL}/api/status`);
       const data = await response.json();
       setHealth(data.health);
       setIsDown(data.down);
@@ -24,7 +24,7 @@ function App() {
     setLoading(true);
     setRepairCooldown(true);
     try {
-      const response = await fetch(`${API_URL}/repair`, { method: 'POST' });
+      const response = await fetch(`${API_URL}/api/repair`, { method: 'POST' });
       const data = await response.json();
       setHealth(data.health);
       if (data.status !== "DOWN") {
@@ -41,7 +41,7 @@ function App() {
   const resetSystem = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/reset`, { method: 'POST' });
+      const response = await fetch(`${API_URL}/api/reset`, { method: 'POST' });
       const data = await response.json();
       setHealth(data.health);
       setIsDown(data.down);
