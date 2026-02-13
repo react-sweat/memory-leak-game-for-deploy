@@ -11,11 +11,27 @@ app.use(cors());
 app.use(express.json());
 
 const attackLimiter = rateLimit({
+    windowMs: 8000,
+    limit: 3,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: 'Too many attacks from this IP, please try again after 8 seconds',
+});
+
+const repairLimiter = rateLimit({
     windowMs: 5000,
     limit: 3,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    message: 'Too many attacks from this IP, please try again after 5 seconds',
+    message: 'Too many repairs from this IP, please try again after 5 seconds',
+});
+
+const resetLimiter = rateLimit({
+    windowMs: 10000,
+    limit: 2,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: 'Too many resets from this IP, please try again after 10 seconds',
 });
 
 setInterval(() => {
@@ -28,7 +44,7 @@ app.get('/status', (req: Request, res: Response) => {
     res.json({ health, down: health <= 0 });
 });
 
-app.post('/repair', (req: Request, res: Response) => {
+app.post('/repair', repairLimiter, (req: Request, res: Response) => {
     if (health <= 0) {
         res.status(400).json({ health, status: "DOWN" });
         return;
@@ -46,7 +62,7 @@ app.post('/attack', attackLimiter, (req: Request, res: Response) => {
     res.json({ health });
 });
 
-app.post('/reset', (req: Request, res: Response) => {
+app.post('/reset', resetLimiter, (req: Request, res: Response) => {
     health = 100;
     res.json({ health, down: false });
 });
